@@ -1,15 +1,53 @@
+/* Paleta del CSS propio en claro y oscuro (payco#777). Son los valores
+   oficiales de antd 6 para cada tema; el modo oscuro se activa con
+   `data-theme="dark"` en <html> (src/lib/theme.tsx). Se usan variables propias
+   y no las --ant-* de antd porque estas ultimas solo existen dentro del
+   contenedor .ant-app: no alcanzan a <body> ni a los portales. */
 :root {
   color-scheme: light;
   --pay-color-brand: #006dff;
+  --pbl-bg: #fff;
+  --pbl-bg-layout: #f5f5f5;
+  --pbl-bg-raised: #fff;
+  --pbl-border-secondary: #f0f0f0;
+  --pbl-border: rgba(0, 0, 0, 0.15);
+  --pbl-text: #000;
+  --pbl-text-icon: #1f1f1f;
+  --pbl-text-strong: #1f1f1f;
+  --pbl-text-secondary: rgba(0, 0, 0, 0.65);
+  --pbl-text-tertiary: rgba(0, 0, 0, 0.45);
+  --pbl-fill-alter: rgba(0, 0, 0, 0.02);
+  --pbl-fill-tertiary: #f5f5f5;
+  --pbl-shadow: rgba(0, 0, 0, 0.12);
+  --pbl-error: #ff4d4f;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --pbl-bg: #141414;
+  --pbl-bg-layout: #000;
+  --pbl-bg-raised: #1f1f1f;
+  --pbl-border-secondary: #303030;
+  --pbl-border: #424242;
+  --pbl-text: rgba(255, 255, 255, 0.85);
+  --pbl-text-icon: rgba(255, 255, 255, 0.85);
+  --pbl-text-strong: rgba(255, 255, 255, 0.85);
+  --pbl-text-secondary: rgba(255, 255, 255, 0.65);
+  --pbl-text-tertiary: rgba(255, 255, 255, 0.45);
+  --pbl-fill-alter: rgba(255, 255, 255, 0.04);
+  --pbl-fill-tertiary: rgba(255, 255, 255, 0.08);
+  --pbl-shadow: rgba(0, 0, 0, 0.6);
+  --pbl-error: #dc4446;
 }
 
 html,
 body {
   margin: 0;
-  background: #fff;
+  background: var(--pbl-bg);
 }
 
 body {
+  color: var(--pbl-text);
   font-family:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
@@ -18,8 +56,8 @@ body {
 /* ---------- Header ---------- */
 
 .app-header {
-  background: #fff;
-  border-bottom: 1px solid #f0f0f0;
+  background: var(--pbl-bg);
+  border-bottom: 1px solid var(--pbl-border-secondary);
 }
 
 .app-header__top {
@@ -29,8 +67,9 @@ body {
   height: 60px;
   padding-right: 24px;
   /* Fila superior del header (isotipo, empresa y buscador) en gris F5F5F5,
-     como el «Headmenu» del diseno de Figma (payco#749). */
-  background: #f5f5f5;
+     como el «Headmenu» del diseno de Figma (payco#749); en oscuro, el fondo
+     de layout del tema (#000). */
+  background: var(--pbl-bg-layout);
 }
 
 .app-logo {
@@ -57,11 +96,21 @@ body {
 .app-header__icons {
   margin-left: auto;
   font-size: 20px;
-  color: #1f1f1f;
+  color: var(--pbl-text-icon);
 }
 
 .app-header__icons .anticon {
   cursor: pointer;
+}
+
+/* Icono del tema (payco#777): mismo tamano y color que los otros cuatro y
+   boton real (foco y aria-label); sin fondo propio al pasar el raton. */
+.app-header__theme.ant-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--pbl-text-icon);
+  font-size: 20px;
 }
 
 .app-nav.ant-menu-horizontal {
@@ -166,7 +215,7 @@ body {
   align-items: center;
   padding: 0 4px;
   border-radius: 4px;
-  background: #fff;
+  background: var(--pbl-bg);
   white-space: nowrap;
 }
 
@@ -230,7 +279,7 @@ body {
 /* Tarjetas del detalle (payco#756): piel del Card 6.3 de Figma (cabecera al
    2 % de negro y titulo Strong/Base) sobre la Card nativa de antd. */
 .detail-card.ant-card .ant-card-head {
-  background: rgba(0, 0, 0, 0.02);
+  background: var(--pbl-fill-alter);
 }
 
 .detail-card.ant-card .ant-card-head-title {
@@ -313,7 +362,7 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ff4d4f;
+  background: var(--pbl-error);
 }
 
 .table-footer {
@@ -349,16 +398,16 @@ body {
   width: 20px;
   height: 20px;
   padding: 0;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--pbl-text-tertiary);
   cursor: grab;
 }
 
 .column-settings__row--dragging {
   position: relative;
   z-index: 1;
-  background: #fff;
+  background: var(--pbl-bg-raised);
   border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px var(--pbl-shadow);
 }
 
 /* ---------- Responsive ---------- */
@@ -383,7 +432,7 @@ body {
 
 .creator {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: var(--pbl-bg-layout);
 }
 
 .creator__bar {
@@ -395,8 +444,8 @@ body {
   gap: 12px;
   height: 82px;
   padding: 0 32px;
-  background: #fff;
-  border-bottom: 1px solid #f0f0f0;
+  background: var(--pbl-bg);
+  border-bottom: 1px solid var(--pbl-border-secondary);
 }
 
 .creator__bar-spacer {
@@ -444,7 +493,7 @@ body {
 
 .creator-field__label {
   font-size: 14px;
-  color: #1f1f1f;
+  color: var(--pbl-text-strong);
 }
 
 .creator-checks,
@@ -463,7 +512,7 @@ body {
 
 .creator-preview__label {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--pbl-text-tertiary);
 }
 
 .creator-preview__amount {
@@ -487,14 +536,14 @@ body {
 
 .creator-preview__name--empty {
   font-weight: 400;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--pbl-text-tertiary);
 }
 
 .creator-preview__order,
 .creator-preview__expiry {
   margin: 4px 0 0;
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--pbl-text-tertiary);
 }
 
 .creator-preview__image {
@@ -504,16 +553,16 @@ body {
   height: 120px;
   margin-top: 16px;
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.45);
-  background: #f5f5f5;
-  border: 1px dashed rgba(0, 0, 0, 0.15);
+  color: var(--pbl-text-tertiary);
+  background: var(--pbl-fill-tertiary);
+  border: 1px dashed var(--pbl-border);
   border-radius: 8px;
 }
 
 .creator-preview__desc {
   margin: 12px 0 0;
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--pbl-text-secondary);
 }
 
 .creator-preview__section {
@@ -549,7 +598,7 @@ body {
 .creator-preview__note {
   margin: 0;
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--pbl-text-tertiary);
 }
 
 .creator-preview__terms {

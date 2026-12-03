@@ -1,11 +1,14 @@
 import {
   BellOutlined,
   GlobalOutlined,
+  MoonOutlined,
   SettingOutlined,
+  SunOutlined,
   UserOutlined,
 } from '@ant-design/icons'
-import { Input, Menu, Space } from 'antd'
+import { Button, Input, Menu, Space, Tooltip } from 'antd'
 import type { MenuProps } from 'antd'
+import { useThemeMode } from '../lib/theme'
 
 const NAV_ITEMS: MenuProps['items'] = [
   { key: 'inicio', label: 'Inicio' },
@@ -38,6 +41,9 @@ function PayLogo() {
 }
 
 export default function AppHeader() {
+  const { mode, toggleMode } = useThemeMode()
+  const themeLabel = mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+
   return (
     <header className="app-header">
       <div className="app-header__top">
@@ -50,6 +56,16 @@ export default function AppHeader() {
           <GlobalOutlined aria-label="Idioma" />
           <BellOutlined aria-label="Avisos" />
           <SettingOutlined aria-label="Ajustes" />
+          <Tooltip title={themeLabel}>
+            <Button
+              type="text"
+              size="small"
+              className="app-header__theme"
+              aria-label={themeLabel}
+              icon={mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
+              onClick={toggleMode}
+            />
+          </Tooltip>
           <UserOutlined aria-label="Cuenta" />
         </Space>
       </div>
