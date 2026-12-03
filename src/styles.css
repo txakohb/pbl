@@ -148,6 +148,30 @@ body {
   margin: 16px 0;
 }
 
+/* Celda de la columna Enlace (payco#779): el texto y su icono de copiar en la
+   misma celda, uno al lado del otro. El texto se trunca con elipsis y el icono
+   queda fijo: nunca se corta ni sale de la columna. */
+.cell-url-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cell-url-group .cell-url {
+  flex: 0 1 auto;
+  /* El min-content de un boton con nowrap es la URL entera; sin este 0 el
+     flex no puede encogerla y el icono se saldria de la celda. */
+  min-width: 0;
+}
+
+.cell-url-group .ant-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
 /* Celda de la columna Enlace (payco#773): boton con el aspecto del texto,
    truncado con elipsis y enfocable por teclado. */
 .cell-url {

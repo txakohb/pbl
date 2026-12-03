@@ -1,5 +1,5 @@
 import { DownloadOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons'
-import { App, Button, Dropdown, Space, Table, Typography } from 'antd'
+import { App, Button, Dropdown, Table, Typography } from 'antd'
 import type { MenuProps, TableColumnsType } from 'antd'
 import { useMemo, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
@@ -36,7 +36,9 @@ const DATA_COLUMNS: ColumnSetting[] = [
   { key: 'url', title: 'Enlace' },
 ]
 
-const ACTIONS_WIDTH = 88
+/* La columna de acciones solo lleva el menu «...» desde la v1.17 (payco#779);
+   el icono de copiar vive en la celda de la columna Enlace. */
+const ACTIONS_WIDTH = 56
 
 export default function LinksPage() {
   const navigate = useNavigate()
@@ -143,8 +145,15 @@ export default function LinksPage() {
         dataIndex: 'url',
         key: 'url',
         /* Hover con la URL completa; el clic copia al portapapeles con el
-           mismo feedback que el icono (payco#773). */
-        render: (url: string) => <CopyableUrl url={url} />,
+           mismo feedback que el icono (payco#773). El icono de copiar va a la
+           derecha del enlace y dentro de la misma celda (payco#779): el texto
+           se trunca con elipsis y el icono nunca se corta. */
+        render: (url: string) => (
+          <div className="cell-url-group">
+            <CopyableUrl url={url} />
+            <CopyButton url={url} />
+          </div>
+        ),
       },
     }
     return map
@@ -161,25 +170,22 @@ export default function LinksPage() {
          pantallas menores y la columna no debe quedar oculta. */
       fixed: 'right',
       render: (_, link) => (
-        <Space size={2}>
-          <CopyButton url={link.url} />
-          <Dropdown
-            menu={{
-              items: rowMenu,
-              onClick: ({ key }) => {
-                if (key === 'open') navigate(`/links/${link.id}`)
-                if (key === 'copy') handleCopy(link.url)
-              },
-            }}
-          >
-            <Button
-              type="text"
-              size="small"
-              icon={<MoreOutlined />}
-              aria-label="Más acciones"
-            />
-          </Dropdown>
-        </Space>
+        <Dropdown
+          menu={{
+            items: rowMenu,
+            onClick: ({ key }) => {
+              if (key === 'open') navigate(`/links/${link.id}`)
+              if (key === 'copy') handleCopy(link.url)
+            },
+          }}
+        >
+          <Button
+            type="text"
+            size="small"
+            icon={<MoreOutlined />}
+            aria-label="Más acciones"
+          />
+        </Dropdown>
       ),
     },
   ]
