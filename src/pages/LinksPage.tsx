@@ -9,11 +9,13 @@ import CopyButton from '../components/CopyButton'
 import CopyableUrl from '../components/CopyableUrl'
 import StatusTag from '../components/StatusTag'
 import type { ColumnSetting, TableDensity } from '../components/ColumnSettings'
+import FilterBar from '../components/FilterBar'
 import TableToolbar from '../components/TableToolbar'
-import type { FilterChip } from '../components/TableToolbar'
-import { payLinks } from '../data/sampleData'
+import { payLinks, STATUS_LABELS } from '../data/sampleData'
 import type { PayLink } from '../data/types'
 import { copyToClipboard } from '../lib/clipboard'
+import { filterRows } from '../lib/filters'
+import type { FilterDef, FilterValue } from '../lib/filters'
 import { formatDateTime, formatMoney } from '../lib/format'
 import { rowClickNavigates } from '../lib/rowClick'
 
@@ -40,6 +42,65 @@ const DATA_COLUMNS: ColumnSetting[] = [
    el icono de copiar vive en la celda de la columna Enlace. */
 const ACTIONS_WIDTH = 56
 
+/* Filtros de la tabla principal (v1.18, payco#780): uno por columna de datos,
+   con el tipo del diseno de Figma (fecha, buscador, lista, importe). */
+const LINK_FILTERS: Record<string, FilterDef<PayLink>> = {
+  createdAt: {
+    key: 'createdAt',
+    label: 'Fecha de creación',
+    title: 'Filtrar por fecha de creación',
+    kind: 'date',
+    field: (link) => link.createdAt,
+  },
+  expiresAt: {
+    key: 'expiresAt',
+    label: 'Fecha de expiración',
+    title: 'Filtrar por fecha de expiración',
+    kind: 'date',
+    field: (link) => link.expiresAt,
+  },
+  name: {
+    key: 'name',
+    label: 'Nombre',
+    title: 'Filtrar por nombre',
+    kind: 'search',
+    field: (link) => link.name,
+  },
+  status: {
+    key: 'status',
+    label: 'Estado',
+    title: 'Filtrar por estado',
+    kind: 'multi',
+    options: Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })),
+    field: (link) => link.status,
+  },
+  amount: {
+    key: 'amount',
+    label: 'Importe',
+    title: 'Filtrar por importe',
+    kind: 'amount',
+    field: (link) => link.amount,
+  },
+  uses: {
+    key: 'uses',
+    label: 'Usos',
+    title: 'Filtrar por usos',
+    kind: 'amount',
+    /* Usos es un contador, no dinero: ni € ni decimales en el chip (payco#780). */
+    plain: true,
+    field: (link) => link.uses,
+  },
+  url: {
+    key: 'url',
+    label: 'Enlace',
+    title: 'Filtrar por enlace',
+    kind: 'search',
+    field: (link) => link.url,
+  },
+}
+
+const LINK_FILTER_DEFS = Object.values(LINK_FILTERS)
+
 export default function LinksPage() {
   const navigate = useNavigate()
   const { message } = App.useApp()
@@ -47,6 +108,43 @@ export default function LinksPage() {
   const [columnOrder, setColumnOrder] = useState<string[]>(DATA_COLUMNS.map((column) => column.key))
   const [visibleKeys, setVisibleKeys] = useState<string[]>(DATA_COLUMNS.map((column) => column.key))
   const [density, setDensity] = useState<TableDensity>('medium')
+  /* Filtros aplicados por columna y pagina actual (v1.18): al aplicar un
+     filtro se vuelve a la primera pagina (payco#780). */
+  const [filters, setFilters] = useState<Record<string, FilterValue>>({})
+  const [page, setPage] = useState(1)
+
+  const handleApplyFilter = (key: string, value: FilterValue | null) => {
+    setFilters((current) => {
+      const next = { ...current }
+      if (value) next[key] = value
+      else delete next[key]
+      return next
+    })
+    setPage(1)
+  }
+
+  /* Al ocultar una columna, su filtro deja de aplicar; si no, se quedaria
+     activo sin chip visible. */
+  const handleChangeVisible = (keys: string[]) => {
+    setVisibleKeys(keys)
+    setFilters((current) => {
+      const next = { ...current }
+      let changed = false
+      for (const key of Object.keys(next)) {
+        if (!keys.includes(key)) {
+          delete next[key]
+          changed = true
+        }
+      }
+      return changed ? next : current
+    })
+    setPage(1)
+  }
+
+  const filteredLinks = useMemo(
+    () => filterRows(payLinks, LINK_FILTER_DEFS, filters),
+    [filters],
+  )
 
   const handleCopy = async (url: string) => {
     const copied = await copyToClipboard(url)
@@ -190,10 +288,7 @@ export default function LinksPage() {
     },
   ]
 
-  const chips: FilterChip[] = visibleOrder.map((key) => ({
-    key,
-    label: String(columnMap[key].title),
-  }))
+  const visibleFilters = visibleOrder.map((key) => LINK_FILTERS[key])
 
   const settingsColumns = columnOrder.map((key) => ({
     key,
@@ -216,7 +311,9 @@ export default function LinksPage() {
       </div>
 
       <TableToolbar
-        chips={chips}
+        filters={
+          <FilterBar defs={visibleFilters} applied={filters} onApply={handleApplyFilter} />
+        }
         extra={
           <>
             <Button icon={<DownloadOutlined />}>Exportar</Button>
@@ -225,7 +322,7 @@ export default function LinksPage() {
               visibleKeys={visibleKeys}
               density={density}
               onChangeOrder={setColumnOrder}
-              onChangeVisible={setVisibleKeys}
+              onChangeVisible={handleChangeVisible}
               onChangeDensity={setDensity}
             />
           </>
@@ -235,7 +332,7 @@ export default function LinksPage() {
       <Table<PayLink>
         rowKey="id"
         columns={columns}
-        dataSource={payLinks}
+        dataSource={filteredLinks}
         size={density}
         scroll={{ x: 1300 }}
         onRow={(link) => ({
@@ -247,6 +344,8 @@ export default function LinksPage() {
              antd resincroniza el estado interno en cada render y el selector
              volvia a 20. Ver antd/es/table/hooks/usePagination.js. */
           defaultPageSize: 20,
+          current: page,
+          onChange: (next) => setPage(next),
           showSizeChanger: true,
           showQuickJumper: true,
           showTotal: (total) => `Total ${total} items`,

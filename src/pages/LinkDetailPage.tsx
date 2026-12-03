@@ -1,11 +1,13 @@
 import {
   CheckCircleFilled,
+  ClockCircleOutlined,
   DownloadOutlined,
   FileTextOutlined,
   HomeOutlined,
   MoreOutlined,
   PlusOutlined,
   QrcodeOutlined,
+  UndoOutlined,
 } from '@ant-design/icons'
 import {
   Breadcrumb,
@@ -27,11 +29,20 @@ import ApplePayMark from '../components/ApplePayMark'
 import ColumnSettings from '../components/ColumnSettings'
 import type { ColumnSetting, TableDensity } from '../components/ColumnSettings'
 import CopyButton from '../components/CopyButton'
+import FilterBar from '../components/FilterBar'
 import StatusTag from '../components/StatusTag'
 import TableToolbar from '../components/TableToolbar'
-import type { FilterChip } from '../components/TableToolbar'
-import { findPayLink, operationsFor, payLinks } from '../data/sampleData'
+import {
+  findPayLink,
+  METHOD_LABELS,
+  operationsFor,
+  OPERATION_STATUS_LABELS,
+  payLinks,
+  TERMINALS,
+} from '../data/sampleData'
 import type { Operation } from '../data/types'
+import { filterRows } from '../lib/filters'
+import type { FilterDef, FilterValue } from '../lib/filters'
 import { formatDate, formatDateTime, formatMoney, formatTime } from '../lib/format'
 import { rowClickNavigates } from '../lib/rowClick'
 
@@ -49,6 +60,90 @@ const OPERATION_DATA_COLUMNS: ColumnSetting[] = [
 ]
 
 const OPERATION_ACTIONS_WIDTH = 56
+
+/* Filtros de la tabla de operaciones (v1.18, payco#780): el diseno no da
+   filtro a la columna Operación, asi que no hay chip para ella. El de metodo
+   de pago lleva ademas el refinamiento por tipo de tarjeta y BIN. */
+const OPERATION_FILTERS: Record<string, FilterDef<Operation>> = {
+  date: {
+    key: 'date',
+    label: 'Fecha',
+    title: 'Filtrar por fecha',
+    kind: 'date',
+    field: (operation) => operation.date,
+  },
+  reference: {
+    key: 'reference',
+    label: 'Referencia',
+    title: 'Filtrar por referencia',
+    kind: 'search',
+    field: (operation) => operation.reference,
+  },
+  amount: {
+    key: 'amount',
+    label: 'Importe',
+    title: 'Filtrar por importe',
+    kind: 'amount',
+    field: (operation) => operation.amount,
+  },
+  status: {
+    key: 'status',
+    label: 'Estado',
+    title: 'Filtrar por estado',
+    kind: 'multi',
+    options: Object.entries(OPERATION_STATUS_LABELS).map(([value, label]) => ({
+      value,
+      label,
+    })),
+    field: (operation) => operation.status,
+  },
+  method: {
+    key: 'method',
+    label: 'Método de pago',
+    title: 'Filtrar por método de pago',
+    kind: 'multi',
+    options: Object.entries(METHOD_LABELS).map(([value, label]) => ({ value, label })),
+    field: (operation) => operation.method,
+    /* «Tarjeta» se puede afinar por tipo (debito/credito) y por BIN. El BIN se
+       compara como numero dentro del rango desde/hasta. */
+    card: true,
+    match: (operation, value) => {
+      if (value.kind !== 'multi') return false
+      if (!value.values.includes(operation.method)) return false
+      if (
+        value.cardTypes.length &&
+        (!operation.cardType || !value.cardTypes.includes(operation.cardType))
+      ) {
+        return false
+      }
+      const bin = operation.bin ? Number(operation.bin) : undefined
+      if (value.binFrom && (bin == null || bin < Number(value.binFrom))) return false
+      if (value.binTo && (bin == null || bin > Number(value.binTo))) return false
+      return true
+    },
+  },
+  terminal: {
+    key: 'terminal',
+    label: 'Terminal',
+    title: 'Filtrar por terminal',
+    kind: 'multi',
+    searchable: true,
+    options: TERMINALS.map((terminal) => ({ value: terminal, label: terminal })),
+    field: (operation) => operation.terminal,
+  },
+  scoring: {
+    key: 'scoring',
+    label: 'Scoring',
+    title: 'Filtrar por scoring',
+    kind: 'range',
+    percent: true,
+    min: 0,
+    max: 100,
+    field: (operation) => operation.scoring,
+  },
+}
+
+const OPERATION_FILTER_DEFS = Object.values(OPERATION_FILTERS)
 
 /* Mockup (payco#749): aun no existe un detalle de operacion. Para que la tabla
    se comporte igual que la principal, todas las filas llevan al mismo detalle,
@@ -68,6 +163,33 @@ export default function LinkDetailPage() {
     OPERATION_DATA_COLUMNS.map((column) => column.key),
   )
   const [density, setDensity] = useState<TableDensity>('medium')
+  /* Filtros de operaciones (v1.18, payco#780). */
+  const [filters, setFilters] = useState<Record<string, FilterValue>>({})
+
+  const handleApplyFilter = (key: string, value: FilterValue | null) => {
+    setFilters((current) => {
+      const next = { ...current }
+      if (value) next[key] = value
+      else delete next[key]
+      return next
+    })
+  }
+
+  /* Al ocultar una columna, su filtro deja de aplicar. */
+  const handleChangeVisible = (keys: string[]) => {
+    setVisibleKeys(keys)
+    setFilters((current) => {
+      const next = { ...current }
+      let changed = false
+      for (const key of Object.keys(next)) {
+        if (!keys.includes(key)) {
+          delete next[key]
+          changed = true
+        }
+      }
+      return changed ? next : current
+    })
+  }
 
   /* Misma fila clicable que la tabla principal (v1.4): guarda comun y cursor
      de puntero. En este mockup todas las operaciones abren el mismo detalle. */
@@ -122,16 +244,33 @@ export default function LinkDetailPage() {
         key: 'status',
         width: 170,
         sorter: (a, b) => a.status.localeCompare(b.status),
-        render: () => (
-          <Tag
-            color="success"
-            variant="outlined"
-            icon={<CheckCircleFilled />}
-            className="cell-tag"
-          >
-            Completada
-          </Tag>
-        ),
+        /* Los tres estados de la muestra (v1.18): la etiqueta y el icono salen
+           de OPERATION_STATUS_LABELS, no de un texto fijo. */
+        render: (value: Operation['status']) => {
+          if (value === 'refunded') {
+            return (
+              <Tag color="warning" variant="outlined" icon={<UndoOutlined />} className="cell-tag">
+                {OPERATION_STATUS_LABELS[value]}
+              </Tag>
+            )
+          }
+          if (value === 'pending') {
+            return (
+              <Tag
+                variant="outlined"
+                icon={<ClockCircleOutlined />}
+                className="cell-tag"
+              >
+                {OPERATION_STATUS_LABELS[value]}
+              </Tag>
+            )
+          }
+          return (
+            <Tag color="success" variant="outlined" icon={<CheckCircleFilled />} className="cell-tag">
+              {OPERATION_STATUS_LABELS[value]}
+            </Tag>
+          )
+        },
       },
       type: {
         title: 'Operación',
@@ -151,12 +290,16 @@ export default function LinkDetailPage() {
         key: 'method',
         width: 200,
         sorter: (a, b) => a.method.localeCompare(b.method),
-        render: () => (
-          <span className="apple-pay">
-            <ApplePayMark />
-            Apple Pay
-          </span>
-        ),
+        /* Metodo real de cada operacion (v1.18); Apple Pay conserva su marca. */
+        render: (value: Operation['method']) =>
+          value === 'apple-pay' ? (
+            <span className="apple-pay">
+              <ApplePayMark />
+              {METHOD_LABELS[value]}
+            </span>
+          ) : (
+            METHOD_LABELS[value]
+          ),
       },
       terminal: {
         title: 'Terminal',
@@ -187,6 +330,12 @@ export default function LinkDetailPage() {
     return map
   }, [])
 
+  const operations = useMemo(() => (link ? operationsFor(link) : []), [link])
+  const filteredOperations = useMemo(
+    () => filterRows(operations, OPERATION_FILTER_DEFS, filters),
+    [operations, filters],
+  )
+
   if (!link) {
     return (
       <main className="page">
@@ -204,8 +353,6 @@ export default function LinkDetailPage() {
     )
   }
 
-  const operations = operationsFor(link)
-
   const visibleOrder = columnOrder.filter((key) => visibleKeys.includes(key))
 
   const operationColumns: TableColumnsType<Operation> = [
@@ -221,10 +368,10 @@ export default function LinkDetailPage() {
     },
   ]
 
-  const chips: FilterChip[] = visibleOrder.map((key) => ({
-    key,
-    label: String(operationColumnMap[key].title),
-  }))
+  /* Solo las columnas con filtro del diseno tienen chip (Operación no). */
+  const visibleFilters = visibleOrder
+    .filter((key) => OPERATION_FILTERS[key])
+    .map((key) => OPERATION_FILTERS[key])
 
   const settingsColumns = columnOrder.map((key) => ({
     key,
@@ -351,7 +498,9 @@ export default function LinkDetailPage() {
         }
       >
         <TableToolbar
-          chips={chips}
+          filters={
+            <FilterBar defs={visibleFilters} applied={filters} onApply={handleApplyFilter} />
+          }
           extra={
             <>
               <Button icon={<DownloadOutlined />}>Exportar</Button>
@@ -360,7 +509,7 @@ export default function LinkDetailPage() {
                 visibleKeys={visibleKeys}
                 density={density}
                 onChangeOrder={setColumnOrder}
-                onChangeVisible={setVisibleKeys}
+                onChangeVisible={handleChangeVisible}
                 onChangeDensity={setDensity}
               />
             </>
@@ -370,7 +519,7 @@ export default function LinkDetailPage() {
         <Table<Operation>
           rowKey="id"
           columns={operationColumns}
-          dataSource={operations}
+          dataSource={filteredOperations}
           size={density}
           scroll={{ x: 1300 }}
           onRow={() => ({
@@ -380,7 +529,7 @@ export default function LinkDetailPage() {
           pagination={false}
         />
         <div className="table-footer">
-          <Typography.Text>Total {operations.length} items</Typography.Text>
+          <Typography.Text>Total {filteredOperations.length} items</Typography.Text>
         </div>
       </Card>
     </main>

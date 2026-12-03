@@ -148,6 +148,186 @@ body {
   margin: 16px 0;
 }
 
+.table-toolbar__filters {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Filtros de tabla (v1.18, payco#780) ---------- */
+
+/* Chip de filtro del diseno de Figma (191:16240): vacio con borde
+   discontinuo, icono PlusCircle de 16 y etiqueta; aplicado con borde continuo,
+   CloseCircle, etiqueta, raya de 12, valor truncable y flecha de 12. */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px dashed var(--pbl-border);
+  border-radius: 12px;
+  background: var(--pbl-bg);
+  color: var(--pbl-text-secondary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  color: var(--pay-color-brand);
+  border-color: var(--pay-color-brand);
+}
+
+.filter-chip:focus-visible {
+  outline: 2px solid var(--pay-color-brand);
+  outline-offset: 1px;
+}
+
+.filter-chip--applied {
+  border-style: solid;
+  color: var(--pbl-text);
+}
+
+.filter-chip__icon {
+  display: inline-flex;
+  font-size: 16px;
+  color: var(--pbl-text-tertiary);
+}
+
+.filter-chip__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filter-chip__divider {
+  width: 1px;
+  height: 12px;
+  background: var(--pbl-border);
+}
+
+.filter-chip__value {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filter-chip__caret {
+  font-size: 12px;
+  color: var(--pbl-text-tertiary);
+}
+
+/* Cuerpo del popover: 241 px de contenido; con el relleno de 12 del popover de
+   antd suma los 265 del diseno. */
+.filter-popover {
+  display: flex;
+  flex-direction: column;
+  width: 241px;
+}
+
+.filter-popover__title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--pbl-text-strong);
+}
+
+.filter-popover__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filter-popover__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-popover__row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-popover__row > .filter-popover__sep {
+  flex: none;
+}
+
+.filter-popover__sep {
+  color: var(--pbl-text-tertiary);
+  font-size: 14px;
+}
+
+.filter-popover .ant-select,
+.filter-popover .ant-picker,
+.filter-popover .ant-input-number {
+  width: 100%;
+}
+
+.filter-popover__divider.ant-divider {
+  margin: 0;
+}
+
+.filter-popover__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Lista larga (Terminal): alto del diseno y scroll propio. */
+.filter-popover__list--scroll {
+  max-height: 322px;
+  overflow-y: auto;
+}
+
+.filter-option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Refinamiento de «Tarjeta»: desplegable de tipo y rango de BIN, sangrados
+   bajo la etiqueta de la casilla (24 px). */
+.filter-card-expansion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 24px;
+}
+
+.filter-popover__error {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--pbl-error);
+}
+
+.filter-popover__empty {
+  font-size: 14px;
+  color: var(--pbl-text-tertiary);
+}
+
+.filter-popover__footer {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.filter-popover__footer .ant-btn {
+  flex: 1;
+}
+
 /* Celda de la columna Enlace (payco#779): el texto y su icono de copiar en la
    misma celda, uno al lado del otro. El texto se trunca con elipsis y el icono
    queda fijo: nunca se corta ni sale de la columna. */
@@ -404,7 +584,7 @@ body {
 }
 
 /* Rueda dentada de la tabla: lista de columnas (checkbox + arrastre) y
-   densidad. Los chips de filtro son antd nativo (type="dashed" + round). */
+   densidad. Los filtros de la tabla viven en FilterBar (v1.18, payco#780). */
 .column-settings {
   display: flex;
   flex-direction: column;
@@ -440,6 +620,12 @@ body {
   .app-search {
     width: 220px;
     margin-left: 0;
+  }
+
+  /* En pantallas estrechas la barra de filtros ocupa su propia fila: el chip
+     mas ancho no cabe junto a los botones de la derecha (payco#780). */
+  .table-toolbar__filters {
+    flex-basis: 100%;
   }
 
   .detail-grid {

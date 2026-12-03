@@ -1,35 +1,16 @@
 import type { ReactNode } from 'react'
-import { PlusCircleOutlined } from '@ant-design/icons'
-import { Button, Space } from 'antd'
-
-/* Un chip por columna visible, en el orden de la tabla. El borde discontinuo
-   es el estado «sin valor»; al fijar un filtro pasara a continuo. */
-export interface FilterChip {
-  key: string
-  label: string
-}
+import { Space } from 'antd'
 
 interface TableToolbarProps {
-  chips: FilterChip[]
+  /* Chips y popovers de filtro (components/FilterBar), uno por columna visible. */
+  filters?: ReactNode
   extra?: ReactNode
 }
 
-export default function TableToolbar({ chips, extra }: TableToolbarProps) {
+export default function TableToolbar({ filters, extra }: TableToolbarProps) {
   return (
     <div className="table-toolbar">
-      <Space size={8} wrap>
-        {chips.map((chip) => (
-          <Button
-            key={chip.key}
-            type="dashed"
-            shape="round"
-            size="small"
-            icon={<PlusCircleOutlined />}
-          >
-            {chip.label}
-          </Button>
-        ))}
-      </Space>
+      <div className="table-toolbar__filters">{filters}</div>
       <Space size={8} wrap>
         {extra}
       </Space>

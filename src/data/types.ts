@@ -15,14 +15,27 @@ export interface PayLink {
   url: string
 }
 
+/* Estados de una operacion (v1.18): la muestra los reparte para que el filtro
+   de Estado del diseno de Figma (payco#780) tenga los tres valores. */
+export type OperationStatus = 'completed' | 'refunded' | 'pending'
+
+/* Metodos de pago del filtro «Metodo de pago» (payco#780): los seis del
+   desplegable del diseno. «Tarjeta» lleva ademas refinamiento por tipo y BIN. */
+export type PaymentMethod = 'card' | 'bizum' | 'paypal' | 'apple-pay' | 'google-pay' | 'multibanco'
+
+export type CardType = 'debit' | 'credit'
+
 export interface Operation {
   id: string
   date: string
   reference: string
   amount: number
-  status: 'completed'
+  status: OperationStatus
   type: string
-  method: 'apple-pay'
+  method: PaymentMethod
+  /* Solo en las operaciones con tarjeta: refinamiento del filtro de metodo. */
+  cardType?: CardType
+  bin?: string
   terminal: string
   scoring: number
 }
