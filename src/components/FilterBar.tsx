@@ -12,7 +12,7 @@ import {
 } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
-import type { ReactNode } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import {
   emptyValue,
   isBlankValue,
@@ -73,11 +73,30 @@ interface FilterBarProps<T> {
 }
 
 export default function FilterBar<T>({ defs, applied, onApply }: FilterBarProps<T>) {
+  /* Filtros con valor (v1.20, payco#782): si hay alguno, al final de la fila
+     se ofrece el enlace textual «Borrar filtros», que los limpia todos. */
+  const activeKeys = defs
+    .map((def) => def.key)
+    .filter((key) => {
+      const value = applied[key]
+      return value != null && !isBlankValue(value)
+    })
+
   return (
     <div className="filter-bar">
       {defs.map((def) => (
         <FilterChipButton key={def.key} def={def} value={applied[def.key]} onApply={onApply} />
       ))}
+      {activeKeys.length > 0 && (
+        <Button
+          type="link"
+          size="small"
+          className="filter-bar__clear"
+          onClick={() => activeKeys.forEach((key) => onApply(key, null))}
+        >
+          Borrar filtros
+        </Button>
+      )}
     </div>
   )
 }
@@ -94,48 +113,69 @@ function FilterChipButton<T>({ def, value, onApply }: ChipProps<T>) {
   const summary = applied ? summarizeValue(def, applied) : ''
 
   return (
-    <Popover
-      trigger="click"
-      placement="bottomLeft"
-      open={open}
-      onOpenChange={setOpen}
-      /* El contenido se define siempre: con antd 6.7, un `content` nulo deja el
-         popover sin overlay y el click no lo abre. destroyOnHidden desmonta el
-         panel al cerrar, asi el borrador arranca del valor aplicado cada vez. */
-      destroyOnHidden
-      content={
-        <FilterPanel
-          def={def}
-          initial={applied}
-          onApply={(next) => onApply(def.key, next)}
-          onClose={() => setOpen(false)}
-        />
-      }
-    >
-      <button
-        type="button"
-        className={`filter-chip${applied ? ' filter-chip--applied' : ''}`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={
-          applied ? `${def.label}: ${summary}. Abrir filtro` : `Filtrar por ${def.label}`
+    /* v1.20 (payco#782): con filtro aplicado la x es un boton propio que borra
+       ESE filtro sin abrir el popover; el popover solo envuelve la parte del
+       chip que lo abre. Dos botones hermanos, sin interactivos anidados. */
+    <span className={`filter-chip${applied ? ' filter-chip--applied' : ''}`}>
+      {applied && (
+        <button
+          type="button"
+          className="filter-chip__clear"
+          aria-label={`Quitar filtro ${def.label}`}
+          onClick={() => {
+            setOpen(false)
+            onApply(def.key, null)
+          }}
+        >
+          <CloseCircleOutlined />
+        </button>
+      )}
+      <Popover
+        trigger="click"
+        placement="bottomLeft"
+        open={open}
+        onOpenChange={setOpen}
+        /* El contenido se define siempre: con antd 6.7, un `content` nulo deja
+           el popover sin overlay y el click no lo abre. destroyOnHidden
+           desmonta el panel al cerrar, asi el borrador arranca del valor
+           aplicado cada vez. */
+        destroyOnHidden
+        content={
+          <FilterPanel
+            def={def}
+            initial={applied}
+            onApply={(next) => onApply(def.key, next)}
+            onClose={() => setOpen(false)}
+          />
         }
       >
-        <span className="filter-chip__icon">
-          {applied ? <CloseCircleOutlined /> : <PlusCircleOutlined />}
-        </span>
-        <span className="filter-chip__label">{def.label}</span>
-        {applied && (
-          <span className="filter-chip__group">
-            <span className="filter-chip__divider" aria-hidden="true" />
-            <span className="filter-chip__value" title={summary}>
-              {summary}
+        <button
+          type="button"
+          className="filter-chip__main"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={
+            applied ? `${def.label}: ${summary}. Abrir filtro` : `Filtrar por ${def.label}`
+          }
+        >
+          {!applied && (
+            <span className="filter-chip__icon">
+              <PlusCircleOutlined />
             </span>
-            <DownOutlined className="filter-chip__caret" />
-          </span>
-        )}
-      </button>
-    </Popover>
+          )}
+          <span className="filter-chip__label">{def.label}</span>
+          {applied && (
+            <span className="filter-chip__group">
+              <span className="filter-chip__divider" aria-hidden="true" />
+              <span className="filter-chip__value" title={summary}>
+                {summary}
+              </span>
+              <DownOutlined className="filter-chip__caret" />
+            </span>
+          )}
+        </button>
+      </Popover>
+    </span>
   )
 }
 
@@ -150,6 +190,8 @@ function FilterPanel<T>({ def, initial, onApply, onClose }: PanelProps<T>) {
   const [value, setValue] = useState<FilterValue>(() => initial ?? emptyValue(def))
   const blank = isBlankValue(value)
   const error = blank ? null : validateValue(value)
+  /* Nada que reiniciar = ni borrador ni filtro aplicado (v1.20, payco#782). */
+  const nothingToReset = blank && (initial == null || isBlankValue(initial))
 
   let body: ReactNode
   switch (value.kind) {
@@ -181,8 +223,20 @@ function FilterPanel<T>({ def, initial, onApply, onClose }: PanelProps<T>) {
     onClose()
   }
 
+  /* Enter en un campo de texto o numerico aplica el valor, igual que el boton
+     «Aplicar filtro» (v1.20, payco#782). Los selects y selectores de fecha
+     quedan fuera: su Enter es para elegir/confirmar dentro del propio control. */
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter') return
+    const target = event.target as HTMLElement
+    if (target.tagName !== 'INPUT') return
+    if (target.closest('.ant-select, .ant-picker')) return
+    event.preventDefault()
+    apply()
+  }
+
   return (
-    <div className="filter-popover" role="dialog" aria-label={def.title}>
+    <div className="filter-popover" role="dialog" aria-label={def.title} onKeyDown={onKeyDown}>
       <div className="filter-popover__title">{def.title}</div>
       <div className="filter-popover__content">{body}</div>
       {error && (
@@ -191,7 +245,7 @@ function FilterPanel<T>({ def, initial, onApply, onClose }: PanelProps<T>) {
         </div>
       )}
       <div className="filter-popover__footer">
-        <Button type="text" size="small" onClick={reset}>
+        <Button type="text" size="small" onClick={reset} disabled={nothingToReset}>
           Reiniciar
         </Button>
         <Button type="primary" size="small" onClick={apply} disabled={!!error}>
