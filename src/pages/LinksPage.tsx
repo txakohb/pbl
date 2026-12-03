@@ -157,6 +157,9 @@ export default function LinksPage() {
     {
       key: 'actions',
       width: ACTIONS_WIDTH,
+      /* Fija a la derecha (payco#775): con scroll.x la tabla desborda en
+         pantallas menores y la columna no debe quedar oculta. */
+      fixed: 'right',
       render: (_, link) => (
         <Space size={2}>
           <CopyButton url={link.url} />

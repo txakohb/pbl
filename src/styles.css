@@ -103,7 +103,11 @@ body {
    truncado con elipsis y enfocable por teclado. */
 .cell-url {
   display: inline-block;
-  max-width: 260px;
+  /* Nunca mas ancha que su celda (payco#775): con 260 px fijos desbordaba la
+     columna Enlace, alargaba el scroll de la tabla 18 px y el boton asomaba
+     bajo la columna fija de acciones. El tope de 260 se conserva para las
+     pantallas muy anchas. */
+  max-width: min(260px, 100%);
   padding: 0;
   border: 0;
   border-radius: 2px;

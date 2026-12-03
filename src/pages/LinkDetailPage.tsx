@@ -213,6 +213,8 @@ export default function LinkDetailPage() {
     {
       key: 'actions',
       width: OPERATION_ACTIONS_WIDTH,
+      /* Fija a la derecha (payco#775), igual que la tabla principal. */
+      fixed: 'right',
       render: () => (
         <Button type="text" size="small" icon={<MoreOutlined />} aria-label="Más acciones" />
       ),
