@@ -836,3 +836,37 @@ body {
     width: 100%;
   }
 }
+
+/* Cabecera movil (payco#778): a <=576 px el nombre de empresa (nowrap) y el
+   buscador no caben junto a los cinco iconos y el conjunto desborda
+   (scrollWidth 557 en 390). El nombre se oculta (contexto redundante) y el
+   buscador baja a su propia fila, usable a todo el ancho; isologo e iconos
+   siguen en la primera. En escritorio no cambia nada. */
+@media (max-width: 576px) {
+  .app-header__top {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 60px;
+    row-gap: 0;
+    padding-bottom: 8px;
+  }
+
+  .app-logo {
+    order: 1;
+  }
+
+  .app-company {
+    display: none;
+  }
+
+  .app-header__icons {
+    order: 2;
+  }
+
+  .app-search {
+    order: 3;
+    flex: 1 1 100%;
+    width: auto;
+    margin: 0 16px;
+  }
+}
