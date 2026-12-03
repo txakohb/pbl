@@ -1,0 +1,575 @@
+:root {
+  color-scheme: light;
+  --pay-color-brand: #006dff;
+}
+
+html,
+body {
+  margin: 0;
+  background: #fff;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ---------- Header ---------- */
+
+.app-header {
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.app-header__top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 60px;
+  padding-right: 24px;
+  /* Fila superior del header (isotipo, empresa y buscador) en gris F5F5F5,
+     como el «Headmenu» del diseno de Figma (payco#749). */
+  background: #f5f5f5;
+}
+
+.app-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  background: #0a5cff;
+}
+
+.app-company {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.app-search {
+  width: 400px;
+  margin-left: 36px;
+}
+
+.app-header__icons {
+  margin-left: auto;
+  font-size: 20px;
+  color: #1f1f1f;
+}
+
+.app-header__icons .anticon {
+  cursor: pointer;
+}
+
+.app-nav.ant-menu-horizontal {
+  border-bottom: none;
+  padding: 0 24px;
+  line-height: 46px;
+}
+
+/* ---------- Page ---------- */
+
+.page {
+  max-width: 1488px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page__title.ant-typography {
+  margin: 0;
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+/* Celda de la columna Enlace (payco#773): boton con el aspecto del texto,
+   truncado con elipsis y enfocable por teclado. */
+.cell-url {
+  display: inline-block;
+  max-width: 260px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  vertical-align: bottom;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.cell-url:focus-visible {
+  outline: 2px solid var(--pay-color-brand);
+  outline-offset: 1px;
+}
+
+/* Rueda sobre la tabla (payco#753). Con `scroll.x`, rc-table pone al contenedor
+   `.ant-table-content` overflowX auto + overflowY hidden como estilo inline
+   (antd PR #20705); esa combinacion se queda la rueda en Safari y la pagina no
+   baja. OverflowY auto no saca scrollbar (el contenido no desborda en vertical)
+   y deja que la rueda siga hasta la pagina. */
+.ant-table-content {
+  overflow-y: auto !important;
+}
+
+/* Referencia de operaciones sin enlace (payco#750): texto strong que ocupa el
+   ancho de la celda para que la elipsis funcione dentro de la tabla. */
+.cell-ref.ant-typography {
+  display: block;
+  max-width: 100%;
+}
+
+/* Tags de las tablas (payco#750): ocupan el ancho de su columna con el texto
+   centrado; algunas columnas llevan icono (Estado), como en el diseno. */
+.cell-tag.ant-tag {
+  display: flex;
+  width: 100%;
+  margin-inline-end: 0;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Ruta de teclado a cada fila (payco#751): enlace «Ver detalle» invisible hasta
+   recibir foco; al tabular aparece sobre la celda con foco visible. */
+.cell-with-link {
+  position: relative;
+}
+
+.row-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #fff;
+  white-space: nowrap;
+}
+
+.row-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.row-link:focus {
+  outline: 2px solid var(--pay-color-brand);
+  outline-offset: -1px;
+}
+
+.row-link__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Feedback de copiado dentro del tooltip (payco#751). */
+.copy-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copy-done .anticon {
+  color: var(--ant-color-success, #52c41a);
+}
+
+/* ---------- Detail ---------- */
+
+.detail-title.ant-typography {
+  margin: 16px 0 20px;
+}
+
+.detail-actions {
+  margin-bottom: 8px;
+}
+
+.detail-url.ant-input-affix-wrapper {
+  width: 420px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 24px 0 0;
+}
+
+/* Con valores a una linea, el min-content de la tabla impediria el reparto
+   igual del grid (1fr 1fr); se anula en las tarjetas hijas (payco#738). */
+.detail-grid > .detail-card {
+  min-width: 0;
+}
+
+/* Tarjetas del detalle (payco#756): piel del Card 6.3 de Figma (cabecera al
+   2 % de negro y titulo Strong/Base) sobre la Card nativa de antd. */
+.detail-card.ant-card .ant-card-head {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.detail-card.ant-card .ant-card-head-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Espaciado del diseno de Figma (1:1771, payco#756): etiqueta 12/20 y valor
+   14/22 separados 2 px, y 24 px entre grupos de datos (68 px por fila). antd
+   pone 16 px bajo cada celda (Descriptions/style) y el navegador 1 px arriba;
+   se fijan aqui con !important por el CSS-in-JS de antd 6. Las tarjetas de
+   datos llevan 16 px de aire arriba; la de operaciones conserva los 24. */
+.detail-grid .detail-card.ant-card .ant-card-body {
+  padding-top: 16px;
+}
+
+.detail-card .ant-descriptions-item-label {
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.detail-card .ant-descriptions-item-content {
+  display: block;
+  max-width: 100%;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-card .ant-descriptions-row > th,
+.detail-card .ant-descriptions-row > td {
+  padding-top: 0 !important;
+  padding-bottom: 2px !important;
+}
+
+.detail-card .ant-descriptions-row > td {
+  padding-bottom: 24px !important;
+}
+
+.detail-card .ant-descriptions-row:last-child > td {
+  padding-bottom: 0 !important;
+}
+
+/* antd no fija `width` en la tabla (solo `min-width: 100%`); con layout fixed,
+   el ancho usado es el mayor entre el 100 % y el min-content, y un valor largo
+   sin cortar (una URL) ensancha la tabla por encima de la tarjeta. Se fija el
+   ancho al 100 % para que la elipsis del valor haga su trabajo (payco#756). */
+.detail-card .ant-descriptions-view > table {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Dos columnas iguales como el diseno: con table-layout fixed y sin ancho, el
+   navegador las reparte por contenido (261/361); la primera fila fija 50 %. */
+.detail-card .ant-descriptions-row:first-child > th {
+  width: 50%;
+}
+
+/* Separacion de la tarjeta de operaciones respecto a la fila de tarjetas
+   (payco#756; el diseno deja 32 px: y=444 bajo el borde 412 del grid). */
+.ops-card.ant-card {
+  margin-top: 32px;
+}
+
+.apple-pay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scoring {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scoring__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d4f;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* ---------- v1.1: CTA del diseno y panel de columnas ---------- */
+
+/* Button/Basic del diseno de Figma (182x32): el tamano por defecto de antd
+   (32 de alto) con icono de 16 y texto de 14. */
+.page__header .ant-btn .anticon {
+  font-size: 16px;
+}
+
+/* Rueda dentada de la tabla: lista de columnas (checkbox + arrastre) y
+   densidad. Los chips de filtro son antd nativo (type="dashed" + round). */
+.column-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 264px;
+}
+
+.column-settings__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.column-settings__handle.ant-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+.column-settings__row--dragging {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+  .app-search {
+    width: 220px;
+    margin-left: 0;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .detail-url.ant-input-affix-wrapper {
+    width: 100%;
+  }
+}
+
+/* ---------- Creador de enlace (v1.13) ---------- */
+
+.creator {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.creator__bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 82px;
+  padding: 0 32px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.creator__bar-spacer {
+  flex: 1;
+}
+
+.creator__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.creator__body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 48px;
+  padding: 32px 24px 48px;
+}
+
+.creator__config {
+  width: 440px;
+  flex: none;
+}
+
+.creator__preview-col {
+  width: 420px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.creator-form,
+.creator-advanced {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.creator-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.creator-field__label {
+  font-size: 14px;
+  color: #1f1f1f;
+}
+
+.creator-checks,
+.creator-prefill {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 24px;
+}
+
+.creator-section {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.creator-preview__label {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.creator-preview__amount {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.creator-preview__product {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.creator-preview__name {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.creator-preview__name--empty {
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.creator-preview__order,
+.creator-preview__expiry {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.creator-preview__image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.45);
+  background: #f5f5f5;
+  border: 1px dashed rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+}
+
+.creator-preview__desc {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.creator-preview__section {
+  margin-top: 24px;
+}
+
+.creator-preview__section-title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.creator-preview__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.creator-preview__stack--spaced {
+  margin-top: 12px;
+}
+
+.creator-preview__row {
+  display: flex;
+  gap: 8px;
+}
+
+.creator-preview__row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.creator-preview__note {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.creator-preview__terms {
+  margin-top: 24px;
+}
+
+.creator-preview__pay {
+  margin-top: 16px;
+}
+
+@media (max-width: 960px) {
+  .creator__bar {
+    padding: 0 16px;
+  }
+
+  .creator__body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding: 16px 16px 32px;
+  }
+
+  .creator__config,
+  .creator__preview-col {
+    width: 100%;
+  }
+}
