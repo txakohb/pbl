@@ -18,6 +18,8 @@
   --pbl-text-tertiary: rgba(0, 0, 0, 0.45);
   --pbl-fill-alter: rgba(0, 0, 0, 0.02);
   --pbl-fill-tertiary: #f5f5f5;
+  /* Fondo del hover del chip de filtro: gray-2 del kit 6.3 (229:19552). */
+  --pbl-chip-hover: #f6f8fa;
   --pbl-shadow: rgba(0, 0, 0, 0.12);
   --pbl-error: #ff4d4f;
   --pbl-color-link: #006dff;
@@ -37,6 +39,8 @@
   --pbl-text-tertiary: rgba(255, 255, 255, 0.45);
   --pbl-fill-alter: rgba(255, 255, 255, 0.04);
   --pbl-fill-tertiary: rgba(255, 255, 255, 0.08);
+  /* En oscuro el kit no define el gris del hover: se usa el relleno terciario. */
+  --pbl-chip-hover: rgba(255, 255, 255, 0.08);
   --pbl-shadow: rgba(0, 0, 0, 0.6);
   --pbl-error: #dc4446;
   /* Link del tema oscuro de antd (clear #006dff no llega a 4,5:1 sobre #141414). */
@@ -186,8 +190,12 @@ body {
   white-space: nowrap;
 }
 
+/* v1.23 (payco#786): el hover es el del kit 6.3 (par 229:19542 reposo /
+   229:19552 hover): solo cambia el fondo al gris del kit; el borde, la
+   etiqueta y los iconos se quedan como en reposo. Sustituye al borde y la
+   etiqueta en marca de v1.20. */
 .filter-chip:hover {
-  border-color: var(--pay-color-brand);
+  background: var(--pbl-chip-hover);
 }
 
 .filter-chip__main,
@@ -204,16 +212,8 @@ body {
   cursor: pointer;
 }
 
-.filter-chip__main:hover {
-  color: var(--pay-color-brand);
-}
-
-/* v1.21 (payco#784): el icono y la flecha tienen color propio, asi que el
-   azul del hover no les llega por herencia; se pintan igual que el resto. */
-.filter-chip__main:hover .filter-chip__icon,
-.filter-chip__main:hover .filter-chip__caret {
-  color: var(--pay-color-brand);
-}
+/* v1.23 (payco#786): con el hover del kit la etiqueta y los iconos no cambian
+   de color (antes v1.20/v1.21 los pintaban en marca). */
 
 .filter-chip__main:focus-visible,
 .filter-chip__clear:focus-visible {
