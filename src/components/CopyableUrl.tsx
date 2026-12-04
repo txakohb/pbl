@@ -24,7 +24,12 @@ export default function CopyableUrl({ url }: Props) {
             <CheckCircleFilled /> Copiado al portapapeles
           </span>
         ) : (
-          url
+          /* v1.21 (payco#784): se mantiene la URL completa y se anade la
+             instruccion con el patron unico «Click para ...». */
+          <>
+            {url}
+            <span className="tooltip-hint">Click para copiar al portapapeles</span>
+          </>
         )
       }
     >

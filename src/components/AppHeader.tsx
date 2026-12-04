@@ -43,6 +43,9 @@ function PayLogo() {
 export default function AppHeader() {
   const { mode, toggleMode } = useThemeMode()
   const themeLabel = mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+  /* v1.21 (payco#784): el tooltip explica la accion con el patron «Click
+     para ...»; el aria-label se queda como estaba. */
+  const themeTooltip = `Click para ${themeLabel.charAt(0).toLowerCase()}${themeLabel.slice(1)}`
 
   return (
     <header className="app-header">
@@ -56,7 +59,7 @@ export default function AppHeader() {
           <GlobalOutlined aria-label="Idioma" />
           <BellOutlined aria-label="Avisos" />
           <SettingOutlined aria-label="Ajustes" />
-          <Tooltip title={themeLabel}>
+          <Tooltip title={themeTooltip}>
             <Button
               type="text"
               size="small"

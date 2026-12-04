@@ -9,6 +9,7 @@ import {
   Popover,
   Select,
   Slider,
+  Tooltip,
 } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
@@ -118,17 +119,21 @@ function FilterChipButton<T>({ def, value, onApply }: ChipProps<T>) {
        chip que lo abre. Dos botones hermanos, sin interactivos anidados. */
     <span className={`filter-chip${applied ? ' filter-chip--applied' : ''}`}>
       {applied && (
-        <button
-          type="button"
-          className="filter-chip__clear"
-          aria-label={`Quitar filtro ${def.label}`}
-          onClick={() => {
-            setOpen(false)
-            onApply(def.key, null)
-          }}
-        >
-          <CloseCircleOutlined />
-        </button>
+        /* v1.21 (payco#784): tooltip de accion con el patron de las columnas
+           («Click para ...»); la x se pinta en rojo al pasar por encima. */
+        <Tooltip title={`Click para eliminar filtro de ${def.label}`}>
+          <button
+            type="button"
+            className="filter-chip__clear"
+            aria-label={`Quitar filtro ${def.label}`}
+            onClick={() => {
+              setOpen(false)
+              onApply(def.key, null)
+            }}
+          >
+            <CloseCircleOutlined />
+          </button>
+        </Tooltip>
       )}
       <Popover
         trigger="click"
@@ -149,31 +154,42 @@ function FilterChipButton<T>({ def, value, onApply }: ChipProps<T>) {
           />
         }
       >
-        <button
-          type="button"
-          className="filter-chip__main"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-label={
-            applied ? `${def.label}: ${summary}. Abrir filtro` : `Filtrar por ${def.label}`
+        {/* Con el popover abierto el tooltip molesta encima del panel: se
+           oculta mientras esta abierto (v1.21, payco#784). */}
+        <Tooltip
+          title={
+            applied
+              ? `Click para modificar filtro de ${def.label}`
+              : `Click para añadir filtro de ${def.label}`
           }
+          open={open ? false : undefined}
         >
-          {!applied && (
-            <span className="filter-chip__icon">
-              <PlusCircleOutlined />
-            </span>
-          )}
-          <span className="filter-chip__label">{def.label}</span>
-          {applied && (
-            <span className="filter-chip__group">
-              <span className="filter-chip__divider" aria-hidden="true" />
-              <span className="filter-chip__value" title={summary}>
-                {summary}
+          <button
+            type="button"
+            className="filter-chip__main"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-label={
+              applied ? `${def.label}: ${summary}. Abrir filtro` : `Filtrar por ${def.label}`
+            }
+          >
+            {!applied && (
+              <span className="filter-chip__icon">
+                <PlusCircleOutlined />
               </span>
-              <DownOutlined className="filter-chip__caret" />
-            </span>
-          )}
-        </button>
+            )}
+            <span className="filter-chip__label">{def.label}</span>
+            {applied && (
+              <span className="filter-chip__group">
+                <span className="filter-chip__divider" aria-hidden="true" />
+                <span className="filter-chip__value" title={summary}>
+                  {summary}
+                </span>
+                <DownOutlined className="filter-chip__caret" />
+              </span>
+            )}
+          </button>
+        </Tooltip>
       </Popover>
     </span>
   )

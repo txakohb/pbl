@@ -25,7 +25,9 @@ export default function CopyButton({ url }: Props) {
             <CheckCircleFilled /> Copiado al portapapeles
           </span>
         ) : (
-          'Copiar al portapapeles'
+          /* v1.21 (payco#784): patron unico «Click para ...» en los tooltips
+             que explican una accion, como el de ordenar de antd. */
+          'Click para copiar al portapapeles'
         )
       }
     >

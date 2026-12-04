@@ -208,6 +208,13 @@ body {
   color: var(--pay-color-brand);
 }
 
+/* v1.21 (payco#784): el icono y la flecha tienen color propio, asi que el
+   azul del hover no les llega por herencia; se pintan igual que el resto. */
+.filter-chip__main:hover .filter-chip__icon,
+.filter-chip__main:hover .filter-chip__caret {
+  color: var(--pay-color-brand);
+}
+
 .filter-chip__main:focus-visible,
 .filter-chip__clear:focus-visible {
   outline: 2px solid var(--pay-color-brand);
@@ -225,8 +232,9 @@ body {
   color: var(--pbl-text-tertiary);
 }
 
+/* v1.21 (payco#784): la x de borrar avisa en rojo de error del tema. */
 .filter-chip__clear:hover {
-  color: var(--pbl-text);
+  color: var(--pbl-error);
 }
 
 .filter-bar__clear {
@@ -490,6 +498,14 @@ body {
 
 .copy-done .anticon {
   color: var(--ant-color-success, #52c41a);
+}
+
+/* Instruccion de accion dentro de un tooltip (v1.21, payco#784): segunda
+   linea atenuada con el patron «Click para ...». */
+.tooltip-hint {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.65;
 }
 
 /* ---------- Detail ---------- */
